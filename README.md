@@ -2,7 +2,44 @@
 
 Minimal free-tier ML stack with Datadog monitoring.
 
-![Architecture](design.svg)
+```mermaid
+flowchart TD
+    GH["**1. GitHub repo + Actions**
+    Store pipeline code & steps
+    Push to main → SSH trigger
+    2,000 min/mo · always free"]
+
+    NEON["**Neon Postgres**
+    ZenML metadata store
+    Tracks runs, steps, artifacts
+    0.5 GB · free forever"]
+
+    EC2["**2. EC2 t2.micro — ZenML + training**
+    ZenML server + pipeline runner
+    scikit-learn / PyTorch (CPU)
+    750 hr/mo · 12 months free"]
+
+    EBS["**3. EBS volume — model artifact store**
+    Trained model saved to disk
+    30 GB free · 12 months"]
+
+    LAMBDA["**4. AWS Lambda — model serving**
+    Load model · return predictions via API Gateway
+    Custom metrics: latency, request count
+    1M req/mo · always free"]
+
+    DD["**5. Datadog — unified monitoring**
+    EC2: CPU · memory · disk · ZenML training health
+    Lambda: invocations · errors · cold starts · duration
+    ML metrics: inference latency · prediction request count"]
+
+    GH -->|SSH trigger| EC2
+    NEON -. metadata .-> EC2
+    EC2 -->|save model| EBS
+    EBS -->|load model| LAMBDA
+    EC2 -->|Datadog Agent| DD
+    LAMBDA -->|DD Lambda Extension| DD
+```
 
 ## Architecture
 
